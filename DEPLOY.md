@@ -255,22 +255,28 @@ WEBHOOK_PORT=8443
 
 ---
 
-1. Push code lên GitHub
-2. Vào [railway.app](https://railway.app) → **New Project** → **Deploy from GitHub repo**
-3. Thêm biến môi trường trong **Variables**:
+## Railway (Chạy 24/7 từ GitHub — Dễ nhất)
 
-```
-TELEGRAM_BOT_TOKEN=your_token
-WEBHOOK_URL=https://<tên-app>.up.railway.app
-WEBHOOK_SECRET=random_string_kho_doan
-DASHBOARD_SECRET=mat_khau_dashboard
-```
+Railway lấy code từ repo GitHub, build bằng `Dockerfile` và chạy bot ở chế độ polling.
+Mỗi lần push lên nhánh `main`, Railway tự deploy lại.
 
-> Railway tự set `PORT` — bot dùng luôn, không cần điền `WEBHOOK_PORT`.
+1. Vào [railway.com](https://railway.com) → đăng nhập bằng GitHub.
+2. **New Project** → **Deploy from GitHub repo** → chọn `bothuchi`.
+3. Trong service vừa tạo → **Variables** → thêm:
 
-4. Deploy → Railway cấp HTTPS tự động → Bot chạy ngay.
+   ```
+   TELEGRAM_BOT_TOKEN=token_tu_BotFather
+   ```
 
-**Lưu ý database**: Railway có Volume, thêm volume mount `/data` để giữ DB khi restart.
+   `UNIVER_DB_PATH=/data/univer_all_in_one.db` đã có sẵn trong `Dockerfile`, không cần thêm.
+4. Chuột phải vào service → **Attach Volume** → mount path `/data` (giữ database khi deploy lại).
+5. **Settings** → **Networking** → **Generate Domain** (port `8080`).
+   Bot tự đọc `RAILWAY_PUBLIC_DOMAIN` nên lệnh `/dashboard` trả về link `https://<tên>.up.railway.app/?user_id=...&token=...`.
+6. **Tắt bot đang chạy ở máy khác** (cùng token chỉ được 1 nơi polling, nếu không Telegram báo lỗi `409 Conflict`).
+7. Chuyển dữ liệu cũ: gõ `/dashboard` trong bot → mở link → **⬆️ Upload DB** → chọn file `univer_all_in_one.db` từ máy.
+   Chỉ tài khoản `OWNER_USER_ID` mới thấy nút này.
+
+Xem log: service → **Deployments** → **View Logs**.
 
 ---
 

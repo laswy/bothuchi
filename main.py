@@ -132,7 +132,14 @@ BOT_TOKEN        = os.environ["TELEGRAM_BOT_TOKEN"]
 DB_PATH          = os.environ.get("UNIVER_DB_PATH", "univer_all_in_one.db")
 DASHBOARD_SECRET = os.environ.get("DASHBOARD_SECRET", "")
 
-HTML_PORT = int(os.environ.get("HTML_PORT", "8080"))
+# Railway / Render / fly.io give the public web port in PORT; HTML_PORT overrides it.
+HTML_PORT = int(os.environ.get("HTML_PORT") or os.environ.get("PORT") or "8080")
+
+# Public address of the dashboard when the bot runs on a server, used in /dashboard links.
+# Railway sets RAILWAY_PUBLIC_DOMAIN once a domain is generated, so it needs no setting there.
+PUBLIC_URL = (os.environ.get("PUBLIC_URL", "").strip()
+              or (f"https://{os.environ['RAILWAY_PUBLIC_DOMAIN'].strip()}"
+                  if os.environ.get("RAILWAY_PUBLIC_DOMAIN", "").strip() else "")).rstrip("/")
 
 COINGECKO_BASE = "https://api.coingecko.com/api/v3"
 
@@ -176,7 +183,8 @@ def dashboard_token(user_id: int) -> str:
     return hmac.new(_dashboard_key(), msg, hashlib.sha256).hexdigest()[:40]
 
 def dashboard_link(user_id: int) -> str:
-    return f"http://localhost:{HTML_PORT}?user_id={int(user_id)}&token={dashboard_token(user_id)}"
+    base = PUBLIC_URL or f"http://localhost:{HTML_PORT}"
+    return f"{base}/?user_id={int(user_id)}&token={dashboard_token(user_id)}"
 
 # ===================== I18N =====================
 from strings import SUPPORTED_LANGS, STRINGS, CURRENCY  # noqa: E402
